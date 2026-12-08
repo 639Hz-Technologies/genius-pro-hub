@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import { useAuth } from '@/lib/store'
-import { Loader2, UserPlus, LogIn, Mail } from 'lucide-react'
+import { Loader2, UserPlus, LogIn, Mail, Trophy } from 'lucide-react'
+import { readChallengeInvite } from '@/challenge/invite'
 
 type Mode = 'signin' | 'signup' | 'forgot'
 
 export default function Login() {
   const { signIn, signUp, resetPassword } = useAuth()
-  const [mode, setMode] = useState<Mode>('signin')
+  // arrived from a Genius Challenge course email: start on Create Account
+  const [challenge] = useState(() => readChallengeInvite())
+  const [mode, setMode] = useState<Mode>(challenge ? 'signup' : 'signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [displayName, setDisplayName] = useState('')
@@ -24,8 +27,13 @@ export default function Login() {
     try {
       if (mode === 'signup') {
         if (!displayName.trim()) { setError('Display name is required'); setLoading(false); return }
-        await signUp(email, password, displayName.trim())
-        setSuccessMsg('Account created! Await admin approval before signing in.')
+        if (challenge) {
+          await signUp(email, password, displayName.trim(), `${window.location.origin}/challenge`)
+          setSuccessMsg('Almost there! Check your email and tap the confirmation link. It brings you straight to your Genius Challenge scoreboard.')
+        } else {
+          await signUp(email, password, displayName.trim())
+          setSuccessMsg('Account created! Await admin approval before signing in.')
+        }
         setMode('signin')
       } else if (mode === 'forgot') {
         await resetPassword(email)
@@ -58,6 +66,20 @@ export default function Login() {
           <h1 className="text-xl font-bold text-zinc-900">Pro Hub</h1>
           <p className="text-zinc-400 mt-1 text-[11px] font-medium tracking-widest uppercase">Sales & Service by Auto Care Genius</p>
         </div>
+
+        {challenge && (
+          <div className="rounded-2xl bg-zinc-900 text-white p-4 mb-4 flex gap-3 items-start">
+            <Trophy size={18} className="text-red-500 shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-bold">The Genius Challenge</p>
+              <p className="text-xs text-zinc-300 mt-1">
+                {mode === 'signin'
+                  ? 'Sign in to open your scoreboard.'
+                  : 'Create your free Pro Hub account to log your doors, calls and jobs every day. Already have one? Sign in below.'}
+              </p>
+            </div>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="glass-strong rounded-2xl p-8 space-y-4">
           <h2 className="text-sm font-semibold text-zinc-700 text-center mb-2">{titles[mode]}</h2>

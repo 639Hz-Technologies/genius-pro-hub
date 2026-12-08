@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { LayoutDashboard, Car, History, Wrench, LogOut, ShieldCheck, Building2, FileText, Calendar, Clock, Award, Users, ClipboardList, ChevronLeft, ChevronRight, FileCheck, Receipt, Cog, MessageCircle, UserCircle, Grid2x2, User } from 'lucide-react'
+import { LayoutDashboard, Car, History, Wrench, LogOut, ShieldCheck, Building2, FileText, Calendar, Clock, Award, Users, ClipboardList, ChevronLeft, ChevronRight, FileCheck, Receipt, Cog, MessageCircle, UserCircle, Grid2x2, User, Trophy } from 'lucide-react'
 import { useAuth } from '@/lib/store'
 import { useTotalUnread } from '@/lib/chatStore'
 import { unregisterPushNotifications } from '@/lib/pushNotifications'
 
 const navItems = [
   { to: '/', icon: LayoutDashboard, label: 'Home' },
+  { to: '/challenge', icon: Trophy, label: 'Challenge' },
   { to: '/intake', icon: Car, label: 'Intake' },
   { to: '/queue', icon: ClipboardList, label: 'Queue' },
   { to: '/repairs', icon: Cog, label: 'Repairs' },
@@ -169,11 +170,12 @@ export default function Layout() {
       </main>
 
       {/* Mobile bottom nav */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 glass-strong border-t border-zinc-200/60 px-2 py-1 safe-bottom"
+      <nav data-gc-dock className="md:hidden fixed bottom-0 left-0 right-0 z-50 glass-strong border-t border-zinc-200/60 px-2 py-1 safe-bottom"
         style={{ paddingBottom: 'calc(0.5rem + env(safe-area-inset-bottom, 0px))' }}>
         <div className="flex items-center justify-around px-1">
           {[
             { to: '/', icon: LayoutDashboard, label: 'Home' },
+            { to: '/challenge', icon: Trophy, label: 'Challenge' },
             { to: '/queue', icon: ClipboardList, label: 'Queue' },
             { to: '/schedule', icon: Calendar, label: 'Schedule' },
             { to: '/assets', icon: Grid2x2, label: 'Assets' },
