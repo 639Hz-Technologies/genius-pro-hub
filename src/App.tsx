@@ -36,7 +36,12 @@ import PortalLayout from './components/PortalLayout'
 import PortalBookings from './pages/portal/PortalBookings'
 import PortalHistory from './pages/portal/PortalHistory'
 import PortalProfile from './pages/portal/PortalProfile'
+import Challenge from '@/pages/Challenge'
+import { captureChallengeInvite, readChallengeInvite } from '@/challenge/invite'
 import { Loader2 } from 'lucide-react'
+
+// keep the invite from a course email link before sign-in/sign-up sends the person elsewhere
+captureChallengeInvite()
 
 export default function App() {
   const { user, profile, loading } = useAuth()
@@ -110,6 +115,11 @@ export default function App() {
     )
   }
 
+  // a new detailer from the course emails joins the Genius Challenge instead of waiting for approval
+  if (!profile?.approved && (window.location.pathname === '/challenge' || readChallengeInvite())) {
+    return <Challenge standalone />
+  }
+
   if (!profile?.approved) return <PendingApproval />
 
   const isAdmin = profile?.role === 'admin' || profile?.role === 'super_admin'
@@ -120,6 +130,7 @@ export default function App() {
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<Dashboard />} />
+          <Route path="/challenge" element={<Challenge />} />
           <Route path="/intake" element={<NewIntake />} />
           <Route path="/history" element={<IntakeHistory />} />
           <Route path="/customers" element={<Customers />} />
